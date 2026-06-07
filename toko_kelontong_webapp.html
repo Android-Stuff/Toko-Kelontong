@@ -1,0 +1,300 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+
+<div id="app">
+  <div class="store-header">
+    <div class="store-logo" aria-hidden="true"><i class="ti ti-building-store" style="font-size:26px; color: var(--color-text-info);"></i></div>
+    <div class="store-name">Toko Kelontong UMKM</div>
+    <div class="store-sub">E-Commerce Lokal Terpercaya</div>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="screen-login" class="screen active" style="max-width: 380px; margin: 0 auto; padding: 0 1rem;">
+    <div class="card">
+      <div style="font-size: 15px; font-weight: 500; margin-bottom: 1rem; color: var(--color-text-primary);">Masuk ke akun Anda</div>
+      <div class="form-group">
+        <label>Nama</label>
+        <input type="text" id="input-nama" placeholder="Masukkan nama Anda" />
+      </div>
+      <div class="form-group">
+        <label>PIN</label>
+        <input type="password" id="input-pin" placeholder="Masukkan PIN Anda" />
+      </div>
+      <div id="login-error" class="error-msg" style="display:none; margin-bottom: 8px;"></div>
+      <button class="btn btn-primary" onclick="doLogin()">Masuk ↗</button>
+    </div>
+  </div>
+
+  <!-- Main Search Screen -->
+  <div id="screen-main" class="screen" style="padding: 0 1rem;">
+    <div class="step-bar">
+      <div class="step active" id="step1">1. Cari barang</div>
+      <div class="step" id="step2">2. Urutkan</div>
+      <div class="step" id="step3">3. Filter rating</div>
+    </div>
+    <div id="welcome-area" class="welcome-badge" style="display:inline-flex;">
+      <i class="ti ti-user-check" style="font-size:14px;" aria-hidden="true"></i>
+      <span id="welcome-name">Halo!</span>
+    </div>
+
+    <!-- Step 1: Search -->
+    <div id="phase-search">
+      <div style="font-size: 15px; font-weight: 500; margin-bottom: 0.5rem; color: var(--color-text-primary);">Cari barang</div>
+      <div class="search-row">
+        <input type="text" id="input-keyword" placeholder="Contoh: minyak, sabun, P001..." />
+        <button class="btn" onclick="doSearch()"><i class="ti ti-search" aria-hidden="true"></i> Cari</button>
+      </div>
+      <div id="search-error" class="error-msg" style="display:none;"></div>
+      <div id="search-results-area" style="display:none;">
+        <div style="font-size: 13px; color: var(--color-text-secondary); margin-bottom: 0.5rem;" id="search-count"></div>
+        <div class="card" style="padding: 0; overflow: hidden;">
+          <table class="product-table">
+            <thead><tr>
+              <th>ID</th><th>Produk</th><th>Harga</th><th>Rating</th>
+            </tr></thead>
+            <tbody id="search-tbody"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-primary" onclick="goToSort()">Urutkan berdasarkan rating ↗</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Sorted -->
+    <div id="phase-sorted" style="display:none;">
+      <div style="font-size: 15px; font-weight: 500; margin-bottom: 0.5rem; color: var(--color-text-primary);">Hasil diurutkan berdasarkan rating</div>
+      <div class="metric-grid" id="summary-metrics"></div>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table class="product-table">
+          <thead><tr>
+            <th>Rank</th><th>ID</th><th>Produk</th><th>Harga</th><th>Rating</th>
+          </tr></thead>
+          <tbody id="sorted-tbody"></tbody>
+        </table>
+      </div>
+      <div style="font-size: 14px; font-weight: 500; margin: 1rem 0 0.5rem; color: var(--color-text-primary);">Cari berdasarkan rating</div>
+      <div class="rating-btn-row" id="rating-quick-btns"></div>
+      <div class="rating-filter-row">
+        <label>Rating spesifik:</label>
+        <input type="number" id="input-rating" step="0.1" min="0" max="5" placeholder="mis. 4.5" />
+        <button class="btn" onclick="doRatingSearch()"><i class="ti ti-search" aria-hidden="true"></i> Cari</button>
+      </div>
+      <div id="rating-error" class="error-msg" style="display:none;"></div>
+      <div id="rating-result-area" style="display:none;"></div>
+      <div class="action-row">
+        <button class="btn" onclick="goBack()"><i class="ti ti-arrow-left" aria-hidden="true"></i> Cari lagi</button>
+        <button class="btn" onclick="doExit()" style="color: var(--color-text-danger); border-color: var(--color-border-danger);">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Goodbye screen -->
+  <div id="screen-bye" class="screen" style="padding: 0 1rem;">
+    <div id="goodbye">
+      <div style="font-size: 40px; margin-bottom: 1rem;"><i class="ti ti-circle-check" style="color: var(--color-text-success); font-size: 48px;" aria-hidden="true"></i></div>
+      <div style="font-size: 18px; font-weight: 500; margin-bottom: 0.5rem; color: var(--color-text-primary);">Terima kasih!</div>
+      <div style="font-size: 14px; color: var(--color-text-secondary);">Terima kasih telah menggunakan layanan e-commerce UMKM kami.</div>
+      <button class="btn btn-primary" style="margin-top: 1.5rem; width: auto; padding: 0 24px;" onclick="restartApp()">Mulai lagi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const products = [
+  {id:"P001", name:"Beras Premium 5kg", price:65000, rating:4.8},
+  {id:"P002", name:"Minyak Bimoli 2L", price:34000, rating:4.2},
+  {id:"P003", name:"Gula Pasir 1kg", price:16000, rating:4.5},
+  {id:"P004", name:"Mi Instan Soto", price:3100, rating:5.0},
+  {id:"P005", name:"Minyak Sania 2L", price:35000, rating:4.7},
+  {id:"P006", name:"Susu Kental Manis", price:12000, rating:4.1},
+  {id:"P007", name:"Minyak Filma 2L", price:33500, rating:3.9},
+  {id:"P008", name:"Teh Celup Kotak", price:6000, rating:4.0},
+  {id:"P009", name:"Sabun Lifebuoy", price:22000, rating:4.3},
+  {id:"P010", name:"Sabun Nuvo", price:15000, rating:3.5},
+  {id:"P011", name:"Ducati Panigale V4R", price:2200000000, rating:5.0}
+];
+
+let userName = "";
+let filteredProducts = [];
+let sortedProducts = [];
+
+function formatRupiah(n) {
+  return "Rp" + n.toLocaleString("id-ID");
+}
+
+function renderStars(r) {
+  const full = Math.floor(r);
+  const half = r - full >= 0.5 ? 1 : 0;
+  let s = "★".repeat(full) + (half ? "½" : "") + "☆".repeat(5 - full - half);
+  return `<span class="stars">${s}</span><span class="rating-num">${r.toFixed(1)}</span>`;
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function setStep(n) {
+  ["step1","step2","step3"].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.className = "step";
+    if (i + 1 < n) el.classList.add("done");
+    else if (i + 1 === n) el.classList.add("active");
+  });
+}
+
+function doLogin() {
+  const nama = document.getElementById("input-nama").value.trim();
+  const pin = document.getElementById("input-pin").value.trim();
+  const err = document.getElementById("login-error");
+  if (!nama) { err.textContent = "Nama tidak boleh kosong."; err.style.display = "block"; return; }
+  if (!pin) { err.textContent = "PIN tidak boleh kosong."; err.style.display = "block"; return; }
+  err.style.display = "none";
+  userName = nama;
+  document.getElementById("welcome-name").textContent = "Halo, " + nama + "!";
+  showScreen("screen-main");
+  setStep(1);
+}
+
+function doSearch() {
+  const kw = document.getElementById("input-keyword").value.trim().toLowerCase();
+  const errEl = document.getElementById("search-error");
+  const resArea = document.getElementById("search-results-area");
+  if (!kw) { errEl.textContent = "Masukkan kata kunci terlebih dahulu."; errEl.style.display = "block"; resArea.style.display = "none"; return; }
+  filteredProducts = products.filter(p =>
+    p.id.toLowerCase() === kw || p.name.toLowerCase().includes(kw)
+  );
+  if (filteredProducts.length === 0) {
+    errEl.textContent = 'Barang dengan kata kunci "' + kw + '" tidak ditemukan. Coba kata kunci lain.';
+    errEl.style.display = "block"; resArea.style.display = "none"; return;
+  }
+  errEl.style.display = "none";
+  document.getElementById("search-count").textContent = filteredProducts.length + " produk ditemukan";
+  const tbody = document.getElementById("search-tbody");
+  tbody.innerHTML = filteredProducts.map(p => `
+    <tr>
+      <td><span class="badge badge-info">${p.id}</span></td>
+      <td style="font-weight:500;">${p.name}</td>
+      <td style="color:var(--color-text-secondary);">${formatRupiah(p.price)}</td>
+      <td>${renderStars(p.rating)}</td>
+    </tr>`).join("");
+  resArea.style.display = "block";
+}
+
+document.getElementById("input-keyword").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
+
+function quickSort(arr, lo, hi) {
+  if (lo < hi) {
+    const pivot = arr[hi].rating;
+    let i = lo - 1;
+    for (let j = lo; j < hi; j++) { if (arr[j].rating > pivot) { i++; [arr[i],arr[j]] = [arr[j],arr[i]]; } }
+    [arr[i+1],arr[hi]] = [arr[hi],arr[i+1]];
+    const pi = i + 1;
+    quickSort(arr, lo, pi - 1);
+    quickSort(arr, pi + 1, hi);
+  }
+}
+
+function goToSort() {
+  sortedProducts = [...filteredProducts];
+  quickSort(sortedProducts, 0, sortedProducts.length - 1);
+
+  document.getElementById("phase-search").style.display = "none";
+  document.getElementById("phase-sorted").style.display = "block";
+  setStep(2);
+
+  const avg = sortedProducts.reduce((a,p) => a + p.rating, 0) / sortedProducts.length;
+  document.getElementById("summary-metrics").innerHTML = `
+    <div class="metric-card"><div class="metric-label">Produk ditemukan</div><div class="metric-value">${sortedProducts.length}</div></div>
+    <div class="metric-card"><div class="metric-label">Rating tertinggi</div><div class="metric-value">${sortedProducts[0].rating.toFixed(1)}</div></div>
+    <div class="metric-card"><div class="metric-label">Rating terendah</div><div class="metric-value">${sortedProducts[sortedProducts.length-1].rating.toFixed(1)}</div></div>
+    <div class="metric-card"><div class="metric-label">Rata-rata rating</div><div class="metric-value">${avg.toFixed(2)}</div></div>`;
+
+  const tbody = document.getElementById("sorted-tbody");
+  tbody.innerHTML = sortedProducts.map((p,i) => `
+    <tr>
+      <td style="color:var(--color-text-secondary); font-size:12px;">#${i+1}</td>
+      <td><span class="badge badge-info">${p.id}</span></td>
+      <td style="font-weight:500;">${p.name}</td>
+      <td style="color:var(--color-text-secondary);">${formatRupiah(p.price)}</td>
+      <td>${renderStars(p.rating)}</td>
+    </tr>`).join("");
+
+  const unique = [...new Set(sortedProducts.map(p => p.rating))].sort((a,b) => b - a);
+  document.getElementById("rating-quick-btns").innerHTML = unique.map(r =>
+    `<button class="rating-pill" onclick="quickRating(${r})">${r.toFixed(1)} ★</button>`
+  ).join("");
+
+  document.getElementById("rating-result-area").style.display = "none";
+  document.getElementById("rating-error").style.display = "none";
+  document.getElementById("input-rating").value = "";
+}
+
+function quickRating(r) {
+  document.getElementById("input-rating").value = r;
+  doRatingSearch();
+}
+
+function binarySearch(arr, target) {
+  let lo = 0, hi = arr.length - 1;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (arr[mid].rating === target) return mid;
+    if (arr[mid].rating < target) hi = mid - 1;
+    else lo = mid + 1;
+  }
+  return -1;
+}
+
+function doRatingSearch() {
+  setStep(3);
+  const val = parseFloat(document.getElementById("input-rating").value);
+  const errEl = document.getElementById("rating-error");
+  const resArea = document.getElementById("rating-result-area");
+  if (isNaN(val)) { errEl.textContent = "Masukkan angka rating yang valid."; errEl.style.display = "block"; resArea.style.display = "none"; return; }
+  const idx = binarySearch(sortedProducts, val);
+  if (idx === -1) {
+    errEl.textContent = `Rating ${val.toFixed(1)} tidak ditemukan. Pilih dari rating yang tersedia di atas.`;
+    errEl.style.display = "block"; resArea.style.display = "none"; return;
+  }
+  errEl.style.display = "none";
+  const p = sortedProducts[idx];
+  resArea.innerHTML = `
+    <div class="result-card">
+      <div class="label"><i class="ti ti-circle-check" style="font-size:13px;" aria-hidden="true"></i> Produk ditemukan pada indeks ke-${idx}</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:0.75rem;">
+        <div><div style="font-size:11px; color:var(--color-text-success); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:2px;">ID</div><div class="value">${p.id}</div></div>
+        <div><div style="font-size:11px; color:var(--color-text-success); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:2px;">Rating</div><div class="value">${renderStars(p.rating)}</div></div>
+        <div style="grid-column:1/-1;"><div style="font-size:11px; color:var(--color-text-success); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:2px;">Nama produk</div><div class="value">${p.name}</div></div>
+        <div style="grid-column:1/-1;"><div style="font-size:11px; color:var(--color-text-success); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:2px;">Harga</div><div class="value">${formatRupiah(p.price)}</div></div>
+      </div>
+    </div>`;
+  resArea.style.display = "block";
+}
+
+document.getElementById("input-rating").addEventListener("keydown", e => { if (e.key === "Enter") doRatingSearch(); });
+
+function goBack() {
+  document.getElementById("phase-search").style.display = "block";
+  document.getElementById("phase-sorted").style.display = "none";
+  document.getElementById("input-keyword").value = "";
+  document.getElementById("search-results-area").style.display = "none";
+  document.getElementById("search-error").style.display = "none";
+  setStep(1);
+}
+
+function doExit() {
+  showScreen("screen-bye");
+}
+
+function restartApp() {
+  document.getElementById("input-nama").value = "";
+  document.getElementById("input-pin").value = "";
+  filteredProducts = []; sortedProducts = [];
+  document.getElementById("phase-search").style.display = "block";
+  document.getElementById("phase-sorted").style.display = "none";
+  showScreen("screen-login");
+}
+</script>
